@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import Image from "next/image";
+import { Menu, Search, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -19,21 +20,17 @@ import {
     navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
+import { AuthModal } from "@/components/auth/AuthModal";
 
 const Logo = () => (
-    <Link href="/" className="flex items-center gap-2">
-        <div className="bg-primary/10 p-2 rounded-full">
-            {/* Placeholder Icon */}
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="w-6 h-6 text-primary"
-            >
-                <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
-            </svg>
-        </div>
-        <span className="font-heading text-2xl font-bold tracking-tight">Faun.</span>
+    <Link href="/" className="flex items-center">
+        <Image
+            src="/images/logo.png"
+            alt="Khidmateinsaniyat"
+            width={56}
+            height={56}
+            className="size-14 object-contain"
+        />
     </Link>
 );
 
@@ -41,8 +38,7 @@ const NavItems = [
     { name: "Home", href: "/" },
     { name: "About Us", href: "/about" },
     { name: "Donations", href: "/donations" },
-    { name: "Pages", href: "/pages" },
-    { name: "Event", href: "/events" },
+    { name: "FAQ", href: "/#faq" },
     { name: "Contact", href: "/contact" },
 ];
 
@@ -60,10 +56,10 @@ export function Header() {
     return (
         <header
             className={cn(
-                "sticky top-0 z-50 w-full transition-all duration-300 -mb-24",
+                "sticky top-0 z-50 w-full transition-all duration-300 -mb-24 border-b",
                 isScrolled
-                    ? "bg-white/90 backdrop-blur-md shadow-sm py-3"
-                    : "bg-transparent py-5"
+                    ? "bg-white/90 backdrop-blur-md shadow-sm py-3 border-border"
+                    : "bg-transparent py-5 border-border/50"
             )}
         >
             <div className="container mx-auto px-4 flex items-center justify-between">
@@ -94,23 +90,25 @@ export function Header() {
                 </div>
 
                 {/* Desktop Actions */}
-                <div className="hidden lg:flex items-center gap-4">
-                    <Button variant="ghost" size="icon" className="hover:text-primary">
+                <div className="hidden lg:flex items-center gap-2">
+                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-transparent size-10">
                         <Search className="w-5 h-5" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="relative hover:text-primary">
-                        <ShoppingBag className="w-5 h-5" />
-                        <span className="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full" />
-                    </Button>
-
-                    <Button className="rounded-full px-8 font-bold bg-primary hover:bg-primary/90 text-white">
-                        Donate Now <span className="ml-2">❤</span>
+                    <AuthModal
+                        trigger={
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-transparent size-10">
+                                <User className="w-5 h-5" />
+                            </Button>
+                        }
+                    />
+                    <Button className="rounded-full px-6 py-2.5 font-bold bg-primary hover:bg-primary/90 text-white text-sm shadow-sm" asChild>
+                        <Link href="/donate">Donate</Link>
                     </Button>
                 </div>
 
                 {/* Mobile Toggle */}
-                <div className="lg:hidden flex items-center gap-4">
-                    <Button variant="ghost" size="icon" className="hover:text-primary">
+                <div className="lg:hidden flex items-center gap-2">
+                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:bg-transparent size-10">
                         <Search className="w-5 h-5" />
                     </Button>
                     <Sheet>
@@ -134,8 +132,8 @@ export function Header() {
                                     ))}
                                 </nav>
                                 <div className="mt-4">
-                                    <Button className="w-full rounded-full font-bold">
-                                        Donate Now
+                                    <Button className="w-full rounded-full font-bold bg-primary hover:bg-primary/90 text-white" asChild>
+                                        <Link href="/donate">Donate</Link>
                                     </Button>
                                 </div>
                             </div>

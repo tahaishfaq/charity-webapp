@@ -3,21 +3,27 @@ import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/home/Hero";
 import { ServicesStrip } from "@/components/home/ServicesStrip";
 import { About } from "@/components/home/About";
+import { ImpactAndCampaign } from "@/components/home/ImpactAndCampaign";
 import { Partners } from "@/components/home/Partners";
 import { Donation } from "@/components/home/Donation";
-import { CtaBanner } from "@/components/home/CtaBanner";
+import { DonateSection } from "@/components/home/DonateSection";
+import { VolunteersSection } from "@/components/home/VolunteersSection";
+import { FaqSection } from "@/components/faq/FaqSection";
 
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1" id="main">
         <Hero />
         <ServicesStrip />
         <About />
+        <ImpactAndCampaign />
         <Partners />
         <Donation />
-        <CtaBanner />
+        <DonateSection />
+        <VolunteersSection />
+        <FaqSection className="py-20 lg:py-28 bg-muted/30" />
       </main>
       <Footer />
     </div>

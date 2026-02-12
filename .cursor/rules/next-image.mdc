@@ -1,0 +1,39 @@
+---
+description: Use Next.js Image component for all images, with lazy loading by default.
+globs: components/**/*.{jsx,tsx}, app/**/*.{js,jsx,ts,tsx}
+alwaysApply: false
+---
+
+# Use Next.js Image for All Images
+
+Use the **Next.js `Image`** component from `next/image` for every image on the site. Do not use raw `<img>` tags.
+
+## Rules
+
+1. **Import:** `import Image from "next/image";`
+2. **Use `<Image>`** for all images (photos, logos, avatars, backgrounds).
+3. **Lazy loading:** Use `loading="lazy"` for images below the fold. Omit it or use `priority` only for the main above-the-fold hero image (e.g. LCP image) to improve LCP.
+4. **Dimensions:** Either provide `width` and `height` for fixed size, or use `fill` with a `relative` (or similar) parent that has dimensions. When using `fill`, the parent must have `position: relative` and explicit size (e.g. `aspect-*`, `h-*`, `w-*`).
+5. **Remote images:** Ensure the image host is allowed in `next.config.mjs` under `images.remotePatterns` before using external URLs.
+6. **Local images:** Place assets in `public/` and use paths like `src="/images/logo.png"`.
+7. **`sizes`:** When using `fill`, set the `sizes` prop for responsive behaviour (e.g. `sizes="(max-width: 1024px) 100vw, 50vw"`).
+
+## Examples
+
+```jsx
+// Fixed dimensions
+<Image src="/images/logo.png" alt="Logo" width={48} height={48} loading="lazy" />
+
+// Fill (responsive)
+<div className="relative aspect-video">
+  <Image src={url} alt="..." fill className="object-cover" sizes="100vw" loading="lazy" />
+</div>
+
+// Above-the-fold hero (no lazy)
+<Image src="/hero.jpg" alt="Hero" fill sizes="50vw" priority />
+```
+
+## Reference
+
+- [Next.js Image docs](https://nextjs.org/docs/app/building-your-application/optimizing/images)
+- Config: `next.config.mjs` → `images.remotePatterns` for external hosts.

@@ -1,0 +1,48 @@
+---
+description: Use shadcn/ui components for all sections and UI elements across the website.
+globs: components/**/*.{jsx,tsx}, app/**/*.{js,ts,jsx,tsx}
+alwaysApply: false
+---
+
+# Use shadcn/ui Components
+
+For every section and component in this project, use **shadcn/ui** components from `@/components/ui` instead of raw HTML elements or custom-styled primitives.
+
+## Available shadcn components
+
+- **Button** – all CTAs, icon buttons, submit buttons
+- **Input** – text fields, email, tel, search
+- **Textarea** – multi-line message/comment fields
+- **Checkbox** – consent, options, filters
+- **Label** – form labels (pair with Input/Textarea/Checkbox for accessibility)
+- **Card**, **CardHeader**, **CardContent**, **CardFooter** – content blocks, campaign cards, feature cards
+- **Badge** – tags, categories, status
+- **Progress** – donation progress, loading indicators
+- **Sheet** – mobile nav, side panels
+- **NavigationMenu**, **NavigationMenuList**, **NavigationMenuItem**, **NavigationMenuLink** – main nav
+- **Separator** – visual dividers between sections
+
+## Rules
+
+1. **Do not use** raw `<button>`, `<input>`, `<textarea>`, or `<input type="checkbox">`. Use the corresponding shadcn component from `@/components/ui`.
+2. **Forms**: Use `Input`, `Textarea`, `Checkbox`, `Label`, and `Button` for all form fields and actions.
+3. **Interactive UI**: Use `Button` (with appropriate `variant` and `size`) for all clickable actions.
+4. **Layout/content blocks**: Prefer `Card` (and subcomponents) for boxed content (e.g. campaign cards, feature blocks).
+5. **Adding new UI**: If a needed component does not exist in `components/ui`, add it via the shadcn CLI: `npx shadcn@latest add <component-name>`.
+
+## Imports
+
+Import from the project alias:
+
+```js
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+// etc.
+```
+
+## Reference
+
+- Config: `components.json` (style: new-york, aliases: `@/components`, `@/lib/utils`, `@/components/ui`).
+- Add new components: `npx shadcn@latest add <name> --yes`.

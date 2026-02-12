@@ -14,7 +14,7 @@ const services = [
     {
         icon: <Users className="w-10 h-10 text-primary" />,
         title: "Safe spaces for all",
-        description: "We build safe and welcoming places for those in need — dignity and care come first."
+        description: "We build safe and welcoming places for those in need - dignity and care come first."
     }
 ];
 
@@ -39,7 +39,7 @@ export function ServicesStrip() {
                         </div>
                     ))}
                 </div>
-                <div className="h-px w-full bg-border mt-16md:mt-24"></div>
+                <div className="h-px w-full bg-border mt-16 md:mt-24"></div>
             </div>
         </section>
     );

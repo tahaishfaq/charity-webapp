@@ -124,6 +124,22 @@
   --ring: #FF553E;
 }
 
+@keyframes preloader-ring {
+  0% {
+    stroke-dashoffset: 239;
+  }
+  50% {
+    stroke-dashoffset: 60;
+  }
+  100% {
+    stroke-dashoffset: 239;
+  }
+}
+
+.preloader-ring-progress {
+  animation: preloader-ring 1.4s ease-in-out 0.2s infinite;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

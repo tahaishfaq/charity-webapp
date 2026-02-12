@@ -1,5 +1,6 @@
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Heart } from "lucide-react";
 
 export function About() {
     return (
@@ -46,15 +47,15 @@ export function About() {
 
                     {/* Right Image */}
                     <div className="relative">
-                        <div className="relative rounded-[2rem] overflow-hidden aspect-[4/5] md:aspect-square shadow-2xl">
-                            {/* Placeholder image */}
-                            <div className="absolute inset-0 bg-gray-200">
-                                <img
-                                    src="https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=2070&auto=format&fit=crop"
-                                    alt="Volunteers distributing food"
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
+                        <div className="relative rounded-[2rem] overflow-hidden aspect-4/5 md:aspect-square shadow-2xl">
+                            <Image
+                                src="https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=2070&auto=format&fit=crop"
+                                alt="Volunteers distributing food"
+                                fill
+                                className="object-cover"
+                                sizes="(max-width: 1024px) 100vw, 50vw"
+                                loading="lazy"
+                            />
                         </div>
 
                         {/* Floating Card */}
@@ -83,4 +84,3 @@ export function About() {
         </section>
     );
 }
-import { Heart } from "lucide-react";
