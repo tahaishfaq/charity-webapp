@@ -20,7 +20,7 @@ const services = [
 
 export function ServicesStrip() {
     return (
-        <section className="py-16 md:py-24 bg-white">
+        <section className="py-10 lg:py-18 bg-white">
             <div className="container px-4 md:px-6 mx-auto">
                 <div className="grid gap-10 md:grid-cols-3">
                     {services.map((service, index) => (
@@ -39,7 +39,7 @@ export function ServicesStrip() {
                         </div>
                     ))}
                 </div>
-                <div className="h-px w-full bg-border mt-16 md:mt-24"></div>
+                <div className="h-px w-full bg-border mt-12 lg:mt-16"></div>
             </div>
         </section>
     );

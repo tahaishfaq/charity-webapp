@@ -1,8 +1,8 @@
 export function Partners() {
     return (
-        <section className="py-12 md:py-20 border-t border-border bg-white">
+        <section className="py-10 lg:py-18 border-t border-border bg-white">
             <div className="container px-4 md:px-6 mx-auto text-center">
-                <p className="text-muted-foreground font-medium mb-12">
+                <p className="text-muted-foreground font-medium mb-10">
                     Trusted by over 2 million people and supported by leading brands nationwide.
                 </p>
 

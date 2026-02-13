@@ -1,7 +1,8 @@
-import { Bricolage_Grotesque, Onest } from "next/font/google";
+import { Bricolage_Grotesque, Onest, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { TopBar } from "@/components/layout/TopBar";
 import { Preloader } from "@/components/layout/Preloader";
+import { LocomotiveScroll } from "@/components/layout/LocomotiveScroll";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -12,6 +13,13 @@ const bricolage = Bricolage_Grotesque({
 const onest = Onest({
   variable: "--font-onest",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-logo",
+  subsets: ["latin"],
+  weight: ["700", "800"],
   display: "swap",
 });
 
@@ -34,7 +42,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${bricolage.variable} ${onest.variable} antialiased font-sans`}
+        className={`${bricolage.variable} ${onest.variable} ${plusJakartaSans.variable} antialiased font-sans`}
       >
         <a
           href="#main"
@@ -44,7 +52,7 @@ export default function RootLayout({ children }) {
         </a>
         <Preloader />
         <TopBar />
-        {children}
+        <LocomotiveScroll>{children}</LocomotiveScroll>
       </body>
     </html>
   );

@@ -27,7 +27,7 @@ export function Hero() {
                         </p>
 
                         <div className="flex flex-wrap items-center gap-10 pt-2">
-                            <Button size="lg" className="rounded-full px-8 text-base font-bold bg-primary hover:bg-primary/90 text-white h-12 shadow-md">
+                            <Button size="lg" className="rounded-full px-8 text-base font-bold bg-primary hover:bg-primary/90 text-white h-12 shadow-sm">
                                 Donate Now <ArrowRight className="ml-2 h-4 w-4" />
                             </Button>
 

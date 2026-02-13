@@ -9,10 +9,10 @@ import { campaigns } from "@/lib/campaigns";
 
 export function Donation() {
     return (
-        <section className="py-20 lg:py-32 bg-white">
+        <section className="py-10 lg:py-18 bg-white">
             <div className="container px-4 md:px-6 mx-auto">
                 {/* Header: two-column intro */}
-                <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-end mb-16">
+                <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-end mb-12">
                     <div className="space-y-3">
                         <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-secondary leading-tight">
                             Join Our Campaigns to Transform Lives
@@ -38,7 +38,7 @@ export function Donation() {
                     {campaigns.map((campaign) => {
                         const percent = Math.round((campaign.raised / campaign.goal) * 100);
                         return (
-                            <Card key={campaign.id} className="border shadow-md hover:shadow-lg transition-shadow rounded-2xl overflow-hidden group">
+                            <Card key={campaign.id} className="border shadow-sm hover:shadow-md transition-shadow rounded-xl overflow-hidden group">
                                 <div className="relative h-56 bg-muted">
                                     <Image
                                         src={campaign.image}

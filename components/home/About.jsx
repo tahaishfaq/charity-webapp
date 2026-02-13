@@ -4,9 +4,9 @@ import { ArrowRight, Check, Heart } from "lucide-react";
 
 export function About() {
     return (
-        <section className="py-20 bg-white overflow-hidden">
+        <section className="py-10 lg:py-18 bg-white overflow-hidden">
             <div className="container px-4 md:px-6 mx-auto">
-                <div className="grid lg:grid-cols-2 gap-12 lg:gap-24 items-center">
+                <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 
                     {/* Left Content */}
                     <div className="space-y-8">
@@ -40,14 +40,14 @@ export function About() {
                             ))}
                         </div>
 
-                        <Button size="lg" className="rounded-full px-8 font-bold bg-primary hover:bg-primary/90 text-white h-12 shadow-lg hover:shadow-xl transition-all mt-4">
+                        <Button size="lg" className="rounded-full px-8 font-bold bg-primary hover:bg-primary/90 text-white h-12 shadow-sm mt-4">
                             Read More <ArrowRight className="ml-2 h-4 w-4" />
                         </Button>
                     </div>
 
                     {/* Right Image */}
                     <div className="relative">
-                        <div className="relative rounded-[2rem] overflow-hidden aspect-4/5 md:aspect-square shadow-2xl">
+                        <div className="relative rounded-2xl overflow-hidden aspect-4/5 md:aspect-square shadow-sm">
                             <Image
                                 src="https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=2070&auto=format&fit=crop"
                                 alt="Volunteers distributing food"
@@ -59,7 +59,7 @@ export function About() {
                         </div>
 
                         {/* Floating Card */}
-                        <div className="absolute top-1/2 -translate-y-1/2 -left-12 hidden lg:block bg-white p-6 rounded-2xl shadow-xl max-w-[280px]">
+                        <div className="absolute top-1/2 -translate-y-1/2 -left-12 hidden lg:block bg-white p-6 rounded-xl shadow-sm max-w-[280px]">
                             <div className="flex items-start gap-4">
                                 <div className="w-12 h-12 shrink-0 rounded-full border-2 border-dashed border-primary flex items-center justify-center">
                                     <Heart className="w-6 h-6 text-primary fill-primary/20" />

@@ -4,6 +4,7 @@ import { Hero } from "@/components/home/Hero";
 import { ServicesStrip } from "@/components/home/ServicesStrip";
 import { About } from "@/components/home/About";
 import { ImpactAndCampaign } from "@/components/home/ImpactAndCampaign";
+import { VideoImpactSection } from "@/components/home/VideoImpactSection";
 import { Partners } from "@/components/home/Partners";
 import { Donation } from "@/components/home/Donation";
 import { DonateSection } from "@/components/home/DonateSection";
@@ -19,11 +20,12 @@ export default function Home() {
         <ServicesStrip />
         <About />
         <ImpactAndCampaign />
+        <VideoImpactSection />
         <Partners />
         <Donation />
         <DonateSection />
         <VolunteersSection />
-        <FaqSection className="py-20 lg:py-28 bg-muted/30" />
+        <FaqSection  />
       </main>
       <Footer />
     </div>

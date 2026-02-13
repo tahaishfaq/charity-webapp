@@ -8,7 +8,7 @@ export function ImpactAndCampaign() {
     return (
         <>
             {/* Upper Section: Building hope / Children Reached */}
-            <section className="py-20 bg-white overflow-hidden">
+            <section className="py-10 lg:py-18 bg-white overflow-hidden">
                 <div className="container px-4 md:px-6 mx-auto">
                     <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 
@@ -45,7 +45,7 @@ export function ImpactAndCampaign() {
 
                         {/* Right: Image + Statistics Box */}
                         <div className="relative">
-                            <div className="relative rounded-[2rem] overflow-hidden aspect-4/5 md:aspect-square shadow-xl">
+                            <div className="relative rounded-2xl overflow-hidden aspect-4/5 md:aspect-square shadow-sm">
                                 <Image
                                     src="/images/smiling-boy.jpg"
                                     alt="Smiling child"
@@ -56,7 +56,7 @@ export function ImpactAndCampaign() {
                                 />
                             </div>
                             {/* Floating stats card - upper right */}
-                            <div className="absolute top-6 right-6 md:top-8 md:right-8 bg-white p-6 rounded-2xl shadow-xl max-w-[260px]">
+                            <div className="absolute top-6 right-6 md:top-8 md:right-8 bg-white p-6 rounded-xl shadow-sm max-w-[260px]">
                                 <span className="block text-3xl font-heading font-bold text-primary mb-1">40 M+</span>
                                 <span className="font-bold text-secondary block mb-2">Children Reached</span>
                                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -83,7 +83,7 @@ export function ImpactAndCampaign() {
                 </div>
                 <div className="container relative px-4 md:px-6 mx-auto py-16">
                     <div className="max-w-md">
-                        <div className="bg-white rounded-2xl shadow-xl p-8 space-y-6">
+                        <div className="bg-white rounded-xl shadow-sm p-8 space-y-6">
                             <h3 className="text-xl font-heading font-bold text-secondary">
                                 Village sanitation
                             </h3>
