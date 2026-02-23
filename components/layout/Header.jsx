@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Search, User, UserRound } from "lucide-react";
+import { Menu, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -91,13 +91,6 @@ export function Header() {
 
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-muted-foreground hover:text-foreground hover:bg-transparent size-10"
-          >
-            <Search className="size-5" />
-          </Button>
           <AuthModal
             trigger={
               <Button
@@ -119,13 +112,6 @@ export function Header() {
 
         {/* Mobile Toggle */}
         <div className="lg:hidden flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-muted-foreground hover:bg-transparent size-10"
-          >
-            <Search className="w-5 h-5" />
-          </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">

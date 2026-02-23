@@ -132,17 +132,14 @@ export default function AboutPage() {
               className="object-cover"
             />
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-              <Link
-                href="/contact"
-                className="flex flex-col items-center gap-4 text-white hover:text-white/90 transition-colors group"
-              >
-                <span className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
+              <div className="flex flex-col items-center gap-4 text-white">
+                <span className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
                   <Play className="w-8 h-8 ml-1" fill="currentColor" />
                 </span>
                 <span className="text-xl md:text-2xl font-heading font-bold">
-                  Watch Khidmateinsaniyat&apos;s story unfold.
+                  Khidmateinsaniyat&apos;s story — coming soon.
                 </span>
-              </Link>
+              </div>
             </div>
           </div>
         </section>

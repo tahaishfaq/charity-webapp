@@ -3,6 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { CheckCircle } from "lucide-react";
+import { recordStripeDonation } from "@/app/donate/actions";
 
 export const metadata = {
   title: "Thank You | Khidmateinsaniyat",
@@ -10,9 +11,11 @@ export const metadata = {
 };
 
 export default async function ThankYouPage({ searchParams }) {
-  const params = searchParams != null && typeof searchParams.then === "function" ? await searchParams : searchParams ?? {};
+  const params = typeof searchParams?.then === "function" ? await searchParams : searchParams ?? {};
   const amount = params.amount;
   const campaign = params.campaign;
+  const sessionId = params.session_id;
+  if (sessionId) await recordStripeDonation(sessionId);
 
   return (
     <div className="min-h-screen flex flex-col font-sans">
@@ -27,10 +30,13 @@ export default async function ThankYouPage({ searchParams }) {
             Your support helps us continue our work for children and families in need.
           </p>
           {amount && (
-            <p className="text-muted-foreground mb-8">
+            <p className="text-muted-foreground mb-2">
               Donation amount: <span className="font-semibold text-secondary">${amount}</span>
             </p>
           )}
+          <p className="text-sm text-muted-foreground mb-8">
+            A confirmation receipt will be sent to your email shortly.
+          </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="rounded-lg font-bold">
               <Link href="/">Back to home</Link>

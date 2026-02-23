@@ -10,6 +10,7 @@ import { Donation } from "@/components/home/Donation";
 import { DonateSection } from "@/components/home/DonateSection";
 import { VolunteersSection } from "@/components/home/VolunteersSection";
 import { FaqSection } from "@/components/faq/FaqSection";
+import { ScrollReveal } from "@/components/shared/ScrollReveal";
 
 export default function Home() {
   return (
@@ -17,15 +18,33 @@ export default function Home() {
       <Header />
       <main className="flex-1" id="main">
         <Hero />
-        <ServicesStrip />
-        <About />
-        <ImpactAndCampaign />
-        <VideoImpactSection />
-        <Partners />
-        <Donation />
-        <DonateSection />
-        <VolunteersSection />
-        <FaqSection  />
+        <ScrollReveal>
+          <ServicesStrip />
+        </ScrollReveal>
+        <ScrollReveal>
+          <About />
+        </ScrollReveal>
+        <ScrollReveal>
+          <ImpactAndCampaign />
+        </ScrollReveal>
+        <ScrollReveal animation="fade-in">
+          <VideoImpactSection />
+        </ScrollReveal>
+        <ScrollReveal>
+          <Partners />
+        </ScrollReveal>
+        <ScrollReveal>
+          <Donation />
+        </ScrollReveal>
+        <ScrollReveal animation="fade-in">
+          <DonateSection />
+        </ScrollReveal>
+        <ScrollReveal>
+          <VolunteersSection />
+        </ScrollReveal>
+        <ScrollReveal>
+          <FaqSection />
+        </ScrollReveal>
       </main>
       <Footer />
     </div>

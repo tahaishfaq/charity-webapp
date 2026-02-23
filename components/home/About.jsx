@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, Heart } from "lucide-react";
@@ -40,8 +41,8 @@ export function About() {
                             ))}
                         </div>
 
-                        <Button size="lg" className="rounded-full px-8 font-bold bg-primary hover:bg-primary/90 text-white h-12 shadow-sm mt-4">
-                            Read More <ArrowRight className="ml-2 h-4 w-4" />
+                        <Button size="lg" className="rounded-full px-8 font-bold bg-primary hover:bg-primary/90 text-white h-12 shadow-sm mt-4" asChild>
+                            <Link href="/about">Read More <ArrowRight className="ml-2 h-4 w-4" /></Link>
                         </Button>
                     </div>
 

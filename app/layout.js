@@ -3,6 +3,8 @@ import "./globals.css";
 import { TopBar } from "@/components/layout/TopBar";
 import { Preloader } from "@/components/layout/Preloader";
 import { LocomotiveScroll } from "@/components/layout/LocomotiveScroll";
+import { SessionProvider } from "@/components/providers/SessionProvider";
+import { Toaster } from "@/components/ui/sonner";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -52,7 +54,10 @@ export default function RootLayout({ children }) {
         </a>
         <Preloader />
         <TopBar />
-        <LocomotiveScroll>{children}</LocomotiveScroll>
+        <SessionProvider>
+          <LocomotiveScroll>{children}</LocomotiveScroll>
+          <Toaster />
+        </SessionProvider>
       </body>
     </html>
   );

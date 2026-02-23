@@ -152,3 +152,22 @@
     @apply font-heading;
   }
 }
+
+@layer utilities {
+  .card-hover {
+    @apply transition-all duration-200;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px rgb(0 0 0 / 0.08), 0 4px 10px -6px rgb(0 0 0 / 0.05);
+  }
+  .btn-press:active {
+    transform: scale(0.98);
+  }
+  .img-hover {
+    @apply transition-transform duration-300;
+  }
+  .img-hover:hover {
+    transform: scale(1.05);
+  }
+}

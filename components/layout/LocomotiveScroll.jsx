@@ -3,11 +3,19 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
+function useIsAppScroll() {
+  const pathname = usePathname();
+  return pathname?.startsWith("/dashboard") || pathname?.startsWith("/admin");
+}
+
 export function LocomotiveScroll({ children }) {
   const scrollRef = useRef(null);
   const pathname = usePathname();
+  const isAppScroll = useIsAppScroll();
 
   useEffect(() => {
+    if (isAppScroll) return;
+
     let cancelled = false;
 
     const init = async () => {
@@ -36,7 +44,7 @@ export function LocomotiveScroll({ children }) {
         scrollRef.current = null;
       }
     };
-  }, []);
+  }, [isAppScroll]);
 
   useEffect(() => {
     if (!scrollRef.current) return;

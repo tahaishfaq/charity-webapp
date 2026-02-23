@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
@@ -27,8 +28,8 @@ export function Hero() {
                         </p>
 
                         <div className="flex flex-wrap items-center gap-10 pt-2">
-                            <Button size="lg" className="rounded-full px-8 text-base font-bold bg-primary hover:bg-primary/90 text-white h-12 shadow-sm">
-                                Donate Now <ArrowRight className="ml-2 h-4 w-4" />
+                            <Button size="lg" className="rounded-full px-8 text-base font-bold bg-primary hover:bg-primary/90 text-white h-12 shadow-sm" asChild>
+                                <Link href="/donate">Donate Now <ArrowRight className="ml-2 h-4 w-4" /></Link>
                             </Button>
 
                             <div className="flex items-center gap-4">

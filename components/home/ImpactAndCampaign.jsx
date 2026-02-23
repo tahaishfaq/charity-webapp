@@ -111,16 +111,6 @@ export function ImpactAndCampaign() {
                             >
                                 <Link href="/donations">DONATE NOW</Link>
                             </Button>
-                            {/* Carousel indicators */}
-                            <div className="flex justify-center gap-2 pt-2">
-                                {[1, 2, 3].map((i) => (
-                                    <span
-                                        key={i}
-                                        className={`inline-block w-2 h-2 rounded-full ${i === 1 ? "bg-secondary" : "bg-secondary/30"}`}
-                                        aria-hidden
-                                    />
-                                ))}
-                            </div>
                         </div>
                     </div>
                 </div>
