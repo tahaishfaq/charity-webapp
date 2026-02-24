@@ -54,76 +54,78 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-10">
       <div>
-        <h1 className="text-3xl md:text-4xl font-heading font-bold text-secondary leading-tight mb-2">
-          Settings
-        </h1>
-        <p className="text-muted-foreground text-lg">
-          Update your admin profile and password.
-        </p>
+        <h1 className="text-2xl font-bold text-[#101828]">Settings</h1>
+        <p className="text-sm text-[#667085] mt-1">Update your admin profile and security preferences.</p>
       </div>
 
-      <div className="max-w-xl mx-auto">
+      <div className="max-w-4xl">
         <Tabs defaultValue="profile" className="w-full">
-          <TabsList className="w-full grid grid-cols-2 border-b border-border rounded-none bg-transparent p-0 h-auto">
-            <TabsTrigger value="profile" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none gap-2">
-              <User className="w-4 h-4" />
-              Profile
+          <TabsList className="bg-transparent border-b border-slate-100 rounded-none w-full justify-start h-auto p-0 gap-8 mb-8">
+            <TabsTrigger
+              value="profile"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary pb-4 px-0 text-sm font-bold text-[#667085] transition-all"
+            >
+              <User className="w-4 h-4 mr-2" />
+              Profile Settings
             </TabsTrigger>
-            <TabsTrigger value="password" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none gap-2">
-              <Lock className="w-4 h-4" />
-              Password
+            <TabsTrigger
+              value="password"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary pb-4 px-0 text-sm font-bold text-[#667085] transition-all"
+            >
+              <Lock className="w-4 h-4 mr-2" />
+              Password & Security
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="profile">
-            <Card className="border-border bg-white overflow-hidden">
-              <CardContent className="p-6 md:p-8">
-                <form onSubmit={handleProfileSubmit} className="space-y-5">
+
+          <TabsContent value="profile" className="focus-visible:outline-none">
+            <Card className="border-slate-100 bg-white shadow-sm rounded-3xl overflow-hidden max-w-2xl">
+              <CardContent className="p-8">
+                <form onSubmit={handleProfileSubmit} className="space-y-6">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
-                    <Input id="name" name="name" type="text" defaultValue={session?.user?.name ?? ""} placeholder="Your name" />
+                    <Label htmlFor="name" className="text-xs font-bold text-[#344054] uppercase tracking-wider">Full Name</Label>
+                    <Input id="name" name="name" type="text" defaultValue={session?.user?.name ?? ""} placeholder="Your name" className="h-11 bg-[#F9FAFB] border-slate-200 rounded-xl" />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" name="email" type="email" required defaultValue={session?.user?.email ?? ""} placeholder="you@example.com" />
+                    <Label htmlFor="email" className="text-xs font-bold text-[#344054] uppercase tracking-wider">Email Address</Label>
+                    <Input id="email" name="email" type="email" required defaultValue={session?.user?.email ?? ""} placeholder="you@example.com" className="h-11 bg-[#F9FAFB] border-slate-200 rounded-xl" />
                   </div>
-                  {profileStatus.message && (
-                    <p className={cn("text-sm", profileStatus.type === "error" ? "text-destructive" : "text-green-600")}>
-                      {profileStatus.message}
-                    </p>
-                  )}
-                  <Button type="submit" disabled={profilePending} className="bg-primary hover:bg-primary/90">
-                    {profilePending ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : "Save profile"}
-                  </Button>
+                  <div className="pt-2">
+                    <Button type="submit" disabled={profilePending} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 rounded-xl shadow-sm shadow-primary/20 transition-all">
+                      {profilePending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                      Save Changes
+                    </Button>
+                  </div>
                 </form>
               </CardContent>
             </Card>
           </TabsContent>
-          <TabsContent value="password">
-            <Card className="border-border bg-white overflow-hidden">
-              <CardContent className="p-6 md:p-8">
-                <form onSubmit={handlePasswordSubmit} className="space-y-5">
+
+          <TabsContent value="password" className="focus-visible:outline-none">
+            <Card className="border-slate-100 bg-white shadow-sm rounded-3xl overflow-hidden max-w-2xl">
+              <CardContent className="p-8">
+                <form onSubmit={handlePasswordSubmit} className="space-y-6">
                   <div className="space-y-2">
-                    <Label htmlFor="currentPassword">Current password</Label>
-                    <Input id="currentPassword" name="currentPassword" type="password" required placeholder="••••••••" autoComplete="current-password" />
+                    <Label htmlFor="currentPassword" className="text-xs font-bold text-[#344054] uppercase tracking-wider">Current Password</Label>
+                    <Input id="currentPassword" name="currentPassword" type="password" required placeholder="••••••••" autoComplete="current-password" className="h-11 bg-[#F9FAFB] border-slate-200 rounded-xl" />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="newPassword">New password</Label>
-                    <Input id="newPassword" name="newPassword" type="password" required minLength={6} placeholder="••••••••" autoComplete="new-password" />
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="newPassword" className="text-xs font-bold text-[#344054] uppercase tracking-wider">New Password</Label>
+                      <Input id="newPassword" name="newPassword" type="password" required minLength={6} placeholder="••••••••" autoComplete="new-password" className="h-11 bg-[#F9FAFB] border-slate-200 rounded-xl" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="confirmPassword" className="text-xs font-bold text-[#344054] uppercase tracking-wider">Confirm New Password</Label>
+                      <Input id="confirmPassword" name="confirmPassword" type="password" required minLength={6} placeholder="••••••••" autoComplete="new-password" className="h-11 bg-[#F9FAFB] border-slate-200 rounded-xl" />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm new password</Label>
-                    <Input id="confirmPassword" name="confirmPassword" type="password" required minLength={6} placeholder="••••••••" autoComplete="new-password" />
+                  <div className="pt-2">
+                    <Button type="submit" disabled={passwordPending} className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 rounded-xl shadow-sm shadow-primary/20 transition-all">
+                      {passwordPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                      Update Password
+                    </Button>
                   </div>
-                  {passwordStatus.message && (
-                    <p className={cn("text-sm", passwordStatus.type === "error" ? "text-destructive" : "text-green-600")}>
-                      {passwordStatus.message}
-                    </p>
-                  )}
-                  <Button type="submit" disabled={passwordPending} className="bg-primary hover:bg-primary/90">
-                    {passwordPending ? <><Loader2 className="w-4 h-4 animate-spin" /> Updating…</> : "Update password"}
-                  </Button>
                 </form>
               </CardContent>
             </Card>

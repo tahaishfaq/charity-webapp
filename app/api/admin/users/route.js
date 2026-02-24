@@ -24,7 +24,7 @@ export async function GET(request) {
       .limit(200)
       .lean();
 
-    return NextResponse.json(users);
+    return NextResponse.json({ users });
   } catch (e) {
     console.error("Admin users GET error:", e);
     return NextResponse.json({ error: "Failed to fetch users" }, { status: 500 });

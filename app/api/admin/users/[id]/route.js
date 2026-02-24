@@ -12,13 +12,15 @@ export async function PATCH(request, { params }) {
     }
 
     const body = await request.json();
-    const { role } = body;
-    if (!role || !["donor", "admin"].includes(role)) {
-      return NextResponse.json({ error: "Invalid role" }, { status: 400 });
-    }
+    const { name, email, role } = body;
+
+    const updateData = {};
+    if (name) updateData.name = name;
+    if (email) updateData.email = email;
+    if (role && ["donor", "admin"].includes(role)) updateData.role = role;
 
     await connectDB();
-    const user = await User.findByIdAndUpdate(id, { role }, { new: true }).select("name email role createdAt");
+    const user = await User.findByIdAndUpdate(id, updateData, { new: true }).select("name email role createdAt");
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
     return NextResponse.json({ success: true, user });

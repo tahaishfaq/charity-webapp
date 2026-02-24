@@ -24,6 +24,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search")?.trim() || "";
     const tab = searchParams.get("tab") || "active";
+    const sort = searchParams.get("sort") || "newest";
 
     await connectDB();
 
@@ -36,7 +37,13 @@ export async function GET(request) {
       ];
     }
 
-    const campaigns = await Campaign.find(query).sort({ createdAt: -1 }).limit(500).lean();
+    const sortQuery = {};
+    if (sort === "newest") sortQuery.createdAt = -1;
+    if (sort === "oldest") sortQuery.createdAt = 1;
+    if (sort === "goal_high") sortQuery.goal = -1;
+    if (sort === "goal_low") sortQuery.goal = 1;
+
+    const campaigns = await Campaign.find(query).sort(sortQuery).limit(500).lean();
     const now = new Date();
 
     const filtered = campaigns.filter((c) => {
@@ -77,6 +84,12 @@ export async function GET(request) {
         daysLeft,
       };
     });
+
+    if (sort === "raised_high") {
+      list.sort((a, b) => b.raised - a.raised);
+    } else if (sort === "raised_low") {
+      list.sort((a, b) => a.raised - b.raised);
+    }
 
     return NextResponse.json(list);
   } catch (e) {

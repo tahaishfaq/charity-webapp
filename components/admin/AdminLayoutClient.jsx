@@ -9,7 +9,7 @@ export function AdminLayoutClient({ children }) {
   const closeSheet = () => setSheetOpen(false);
 
   return (
-    <div className="flex overflow-hidden font-sans bg-muted/30" style={{ height: "100dvh" }}>
+    <div className="flex overflow-hidden font-sans bg-[#F9FAFB]" style={{ height: "100dvh" }}>
       <AdminSidebar sheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen} onLinkClick={closeSheet} />
       <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
         <AdminHeader onMenuClick={() => setSheetOpen(true)} />

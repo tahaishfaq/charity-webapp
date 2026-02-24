@@ -21,10 +21,10 @@ import {
 import { cn } from "@/lib/utils";
 
 const PAGE_TITLES = {
-  "/admin": "Dashboard",
+  "/admin": "Dashboard Overview",
   "/admin/campaigns": "Campaign Management",
-  "/admin/users": "Users",
-  "/admin/donations": "Donations",
+  "/admin/users": "Volunteer Management",
+  "/admin/donations": "Donation Management",
   "/admin/settings": "Settings",
 };
 
@@ -50,109 +50,89 @@ function getInitials(name, email) {
 export function AdminHeader({ onMenuClick }) {
   const { data: session } = useSession();
   const initials = getInitials(session?.user?.name, session?.user?.email);
-  const pathname = usePathname();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const q = searchParams.get("q") ?? "";
-  const [searchValue, setSearchValue] = useState(q);
-  const title = getPageTitle(pathname);
-
-  useEffect(() => setSearchValue(q), [q]);
-
-  const handleSearch = useCallback(
-    (e) => {
-      e.preventDefault();
-      const params = new URLSearchParams(searchParams.toString());
-      if (searchValue.trim()) params.set("q", searchValue.trim());
-      else params.delete("q");
-      router.push(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
-    },
-    [pathname, searchValue, router, searchParams]
-  );
-
-  const showSearch = ["/admin/campaigns", "/admin/users", "/admin/donations"].includes(pathname);
-  const isCampaigns = pathname === "/admin/campaigns";
-  const searchPlaceholder = isCampaigns ? "Search campaigns..." : "Search…";
 
   return (
-    <header className="shrink-0 w-full h-16 border-b border-border bg-white px-4 md:px-6 flex items-center gap-3 md:gap-6">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="md:hidden shrink-0"
-        aria-label="Open menu"
-        onClick={onMenuClick}
-      >
-        <Menu className="w-6 h-6" />
-      </Button>
-      <h1 className="text-xl md:text-2xl font-heading font-bold text-secondary truncate min-w-0 flex-1 md:flex-none">
-        {title}
-      </h1>
-      {showSearch && (
-        <form onSubmit={handleSearch} className="hidden md:flex items-center flex-1 max-w-sm relative">
-          <Search className="h-4 w-4 text-muted-foreground absolute left-3 pointer-events-none" />
-          <Input
-            type="search"
-            placeholder={searchPlaceholder}
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            className="pl-9 h-10 bg-muted/50 border-border"
-            aria-label="Search"
-          />
-        </form>
-      )}
-      <div className="flex items-center gap-2 shrink-0">
-        {isCampaigns && (
-          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg">
-            <Link href="/admin/campaigns/new">
-              <Plus className="w-4 h-4 mr-1.5" />
-              Create New Campaign
-            </Link>
-          </Button>
-        )}
-        <button type="button" className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-secondary" aria-label="Notifications">
+    <header className="shrink-0 w-full h-[72px] border-b border-slate-100 bg-white px-4 md:px-8 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden shrink-0"
+          aria-label="Open menu"
+          onClick={onMenuClick}
+        >
+          <Menu className="w-6 h-6" />
+        </Button>
+      </div>
+
+      <div className="flex items-center gap-3 shrink-0">
+        <button
+          type="button"
+          className="relative p-2 rounded-xl text-[#667085] hover:bg-slate-50 hover:text-[#101828] transition-all"
+          aria-label="Notifications"
+        >
           <Bell className="w-5 h-5" />
+          <span className="absolute top-2 right-2 w-2 h-2 bg-primary border-2 border-white rounded-full" />
         </button>
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 shrink-0">
-              <Avatar className="h-9 w-9 rounded-full border-2 border-border">
-                {session?.user?.image ? <AvatarImage src={session.user.image} alt="" className="object-cover" /> : null}
-                <AvatarFallback className="text-sm font-bold bg-primary/20 text-primary">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full h-10 w-10 shrink-0 border-2 border-slate-50 shadow-sm overflow-hidden"
+            >
+              <Avatar className="h-full w-full rounded-full">
+                {session?.user?.image ? (
+                  <AvatarImage src={session.user.image} alt="" className="object-cover" />
+                ) : null}
+                <AvatarFallback className="text-xs font-bold bg-primary/60 text-white">
                   {initials}
                 </AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent align="end" className="w-56 mt-2 rounded-xl">
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="font-normal">
+              <DropdownMenuLabel className="font-normal p-3">
                 <div className="flex flex-col gap-0.5">
-                  <p className="text-sm font-medium text-secondary truncate">
+                  <p className="text-sm font-bold text-[#101828] truncate">
                     {session?.user?.name || "Admin"}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-xs text-[#667085] truncate">
                     {session?.user?.email}
                   </p>
                 </div>
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 cursor-pointer">
+            <DropdownMenuItem asChild className="rounded-lg m-1">
+              <Link
+                href="/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 cursor-pointer font-medium"
+              >
                 View site
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
+            <DropdownMenuItem asChild className="rounded-lg m-1">
               <Link
                 href="/admin/settings"
-                className="flex items-center gap-2 cursor-pointer"
+                className="flex items-center gap-2 cursor-pointer font-medium"
               >
                 <User className="w-4 h-4" />
                 Settings
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleSignOut(); }} className="flex items-center gap-2 cursor-pointer">
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={(e) => {
+                e.preventDefault();
+                handleSignOut();
+              }}
+              className="flex items-center gap-2 cursor-pointer font-medium text-destructive focus:text-destructive rounded-lg m-1"
+            >
               <LogOut className="w-4 h-4" />
               Sign out
             </DropdownMenuItem>
