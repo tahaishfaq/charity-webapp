@@ -18,7 +18,7 @@ export default function DonatePage() {
     return (
         <div className="min-h-screen flex flex-col font-sans">
             <Header />
-            <main className="flex-1 py-16 md:py-24 bg-white" id="main">
+            <main className="flex-1 pt-20 md:pt-24 py-16 md:py-24 bg-white" id="main">
                 <div className="container px-4 md:px-6 mx-auto">
                     <div className="grid lg:grid-cols-5 gap-12 lg:gap-16 items-start">
                         <div className="lg:col-span-3 space-y-8">

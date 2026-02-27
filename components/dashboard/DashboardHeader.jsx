@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Menu, User, LogOut, ChevronDown } from "lucide-react";
+import { Menu, User, LogOut } from "lucide-react";
 import { handleSignOut } from "@/components/auth/SignOutButton";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
+import { useUserStore } from "@/store/userStore";
 
 function getInitials(name, email) {
   if (name && typeof name === "string") {
@@ -31,66 +31,48 @@ function getInitials(name, email) {
 
 export function DashboardHeader({ onMenuClick }) {
   const { data: session } = useSession();
-  const initials = getInitials(session?.user?.name, session?.user?.email);
+  const { user: storedUser } = useUserStore();
+  const user = storedUser || session?.user;
+  const initials = getInitials(user?.name, user?.email);
 
   return (
-    <header className="shrink-0 w-full h-16 border-b border-border bg-white px-4 md:px-6 flex justify-between items-center">
-      <div className="flex items-center ">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden shrink-0"
-          aria-label="Open menu"
-          onClick={onMenuClick}
-        >
+    <header className="shrink-0 w-full h-[72px] border-b border-slate-100 bg-white px-4 md:px-8 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3 shrink-0 md:w-0 md:overflow-hidden">
+        <Button variant="ghost" size="icon" className="md:hidden shrink-0" aria-label="Open menu" onClick={onMenuClick}>
           <Menu className="w-6 h-6" />
         </Button>
       </div>
-      <div className="flex items-center justify-end  ">
+      <div className="flex items-center gap-3 shrink-0">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              className={cn(
-                "flex items-center gap-2 h-11 justify-end rounded-full border-border bg-muted/50 hover:bg-muted",
-              )}
-            >
-              <Avatar className="h-8 w-8 shrink-0 rounded-full border border-border">
-                {session?.user?.image ? <AvatarImage src={session.user.image} alt="" className="object-cover" /> : null}
-                <AvatarFallback className="text-sm font-bold">
-                  {initials}
-                </AvatarFallback>
+            <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 shrink-0 border-2 border-slate-50 shadow-sm overflow-hidden" aria-label="Account menu">
+              <Avatar className="h-full w-full rounded-full">
+                {user?.image ? <AvatarImage src={user.image} alt="" className="object-cover" /> : null}
+                <AvatarFallback className="text-xs font-bold bg-primary/60 text-white">{initials}</AvatarFallback>
               </Avatar>
-              <span className="hidden sm:inline text-sm font-medium text-secondary truncate max-w-24">
-                {session?.user?.name || session?.user?.email || "Account"}
-              </span>
-              <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent align="end" className="w-56 mt-2 rounded-xl">
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="font-normal">
+              <DropdownMenuLabel className="font-normal p-3">
                 <div className="flex flex-col gap-0.5">
-                  <p className="text-sm font-medium text-secondary truncate">
-                    {session?.user?.name || "User"}
-                  </p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {session?.user?.email}
-                  </p>
+                  <p className="text-sm font-bold text-[#101828] truncate">{user?.name || "User"}</p>
+                  <p className="text-xs text-[#667085] truncate">{user?.email}</p>
                 </div>
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link
-                href="/dashboard/settings"
-                className="flex items-center gap-2 cursor-pointer"
-              >
+            <DropdownMenuItem asChild className="rounded-lg m-1">
+              <Link href="/dashboard/settings" className="flex items-center gap-2 cursor-pointer font-medium">
                 <User className="w-4 h-4" />
                 Settings
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleSignOut(); }} className="flex items-center gap-2 cursor-pointer">
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={(e) => { e.preventDefault(); handleSignOut(); }}
+              className="flex items-center gap-2 cursor-pointer font-medium text-destructive focus:text-destructive rounded-lg m-1"
+            >
               <LogOut className="w-4 h-4" />
               Sign out
             </DropdownMenuItem>

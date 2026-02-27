@@ -11,7 +11,7 @@ export function DashboardLayoutClient({ children }) {
 
   return (
     <div
-      className="flex overflow-hidden font-sans bg-muted/30"
+      className="flex overflow-hidden font-sans bg-[#F9FAFB]"
       style={{ height: "100dvh" }}
     >
       <DashboardSidebar

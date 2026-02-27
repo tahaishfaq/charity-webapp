@@ -3,6 +3,7 @@ import { getToken } from "next-auth/jwt";
 import { connectDB } from "@/lib/db";
 import { Campaign } from "@/models/Campaign";
 import { Donation } from "@/models/Donation";
+import { User } from "@/models/User";
 
 function getCampaignStatus(c) {
   const now = new Date();
@@ -104,7 +105,7 @@ export async function GET(request) {
       if (id.includes("@")) {
         name = id.split("@")[0];
       } else {
-        const user = await mongoose.model("User").findById(id).select("name").lean();
+        const user = await User.findById(id).select("name").lean();
         if (user) name = user.name;
       }
       topDonor = {

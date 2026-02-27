@@ -7,6 +7,8 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ["donor", "admin"], default: "donor" },
     emailVerified: { type: Date, default: null },
+    emailVerificationOtp: { type: String, default: null },
+    emailVerificationOtpExpiresAt: { type: Date, default: null },
     image: { type: String, default: null },
     address: { type: String, trim: true },
     phone: { type: String, trim: true },

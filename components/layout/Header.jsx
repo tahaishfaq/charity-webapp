@@ -3,9 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, UserRound } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { Menu, UserRound, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -17,6 +19,17 @@ import {
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
 import { AuthModal } from "@/components/auth/AuthModal";
+import { handleSignOut } from "@/components/auth/SignOutButton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useUserStore } from "@/store/userStore";
 
 const Logo = () => (
   <Link href="/" className="flex items-center gap-1.5">
@@ -42,8 +55,24 @@ const NavItems = [
   { name: "Contact", href: "/contact" },
 ];
 
+function getInitials(name, email) {
+  if (name && typeof name === "string") {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2)
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    if (parts[0].length) return parts[0].slice(0, 2).toUpperCase();
+  }
+  if (email && typeof email === "string")
+    return email.slice(0, 2).toUpperCase();
+  return "?";
+}
+
 export function Header() {
   const [isScrolled, setIsScrolled] = React.useState(false);
+  const { data: session } = useSession();
+  const { user: storedUser, mergeUser } = useUserStore();
+  const user = storedUser || session?.user;
+  const initials = getInitials(user?.name, user?.email);
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -91,17 +120,78 @@ export function Header() {
 
         {/* Desktop Actions */}
         <div className="hidden lg:flex items-center gap-3">
-          <AuthModal
-            trigger={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-muted-foreground hover:text-foreground hover:bg-transparent size-10"
-              >
-                <UserRound className="size-5" />
-              </Button>
-            }
-          />
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full h-10 w-10 shrink-0 border border-slate-100 shadow-sm overflow-hidden"
+                  aria-label="Account menu"
+                >
+                  <Avatar className="h-full w-full rounded-full">
+                    {user.image ? (
+                      <AvatarImage
+                        src={user.image}
+                        alt={user.name || ""}
+                        className="object-cover"
+                      />
+                    ) : null}
+                    <AvatarFallback className="bg-primary/80 text-secondary-foreground text-xs font-bold">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 mt-2 rounded-xl">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="font-normal p-3">
+                    <div className="flex flex-col gap-0.5">
+                      <p className="text-sm font-bold text-[#101828] truncate">
+                        {user.name || "User"}
+                      </p>
+                      <p className="text-xs text-[#667085] truncate">
+                        {user.email}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild className="rounded-lg m-1">
+                  <Link
+                    href="/dashboard"
+                    className="flex items-center gap-2 cursor-pointer font-medium"
+                  >
+                    <UserRound className="w-4 h-4" />
+                    Dashboard
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    handleSignOut();
+                  }}
+                  className="flex items-center gap-2 cursor-pointer font-medium text-destructive focus:text-destructive rounded-lg m-1"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <AuthModal
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-muted-foreground hover:text-foreground hover:bg-transparent size-10"
+                >
+                  <UserRound className="size-5" />
+                </Button>
+              }
+            />
+          )}
           <Button
             size="lg"
             className="rounded-full font-bold bg-primary hover:bg-primary/90 text-white text-sm shadow-sm"

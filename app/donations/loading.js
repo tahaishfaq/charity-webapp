@@ -6,7 +6,7 @@ export default function DonationsLoading() {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       <Header />
-      <main className="flex-1 py-16 md:py-24 bg-white">
+      <main className="flex-1 pt-20 md:pt-24 py-16 md:py-24 bg-white">
         <div className="container px-4 md:px-6 mx-auto">
           <Skeleton className="h-10 w-64 mb-2" />
           <Skeleton className="h-5 w-96 max-w-full mb-12" />

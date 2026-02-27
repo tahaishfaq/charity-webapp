@@ -2,12 +2,9 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { Menu, User, LogOut, Search, Plus, Bell } from "lucide-react";
+import { Menu, User, LogOut, Bell } from "lucide-react";
 import { handleSignOut } from "@/components/auth/SignOutButton";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -18,22 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-
-const PAGE_TITLES = {
-  "/admin": "Dashboard Overview",
-  "/admin/campaigns": "Campaign Management",
-  "/admin/users": "Volunteer Management",
-  "/admin/donations": "Donation Management",
-  "/admin/settings": "Settings",
-};
-
-function getPageTitle(pathname) {
-  if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
-  if (pathname?.startsWith("/admin/campaigns/new")) return "New Campaign";
-  if (pathname?.startsWith("/admin/campaigns/") && pathname.includes("/edit")) return "Edit Campaign";
-  return "Admin";
-}
+import { useUserStore } from "@/store/userStore";
 
 function getInitials(name, email) {
   if (name && typeof name === "string") {
@@ -49,11 +31,13 @@ function getInitials(name, email) {
 
 export function AdminHeader({ onMenuClick }) {
   const { data: session } = useSession();
-  const initials = getInitials(session?.user?.name, session?.user?.email);
+  const { user: storedUser } = useUserStore();
+  const user = storedUser || session?.user;
+  const initials = getInitials(user?.name, user?.email);
 
   return (
     <header className="shrink-0 w-full h-[72px] border-b border-slate-100 bg-white px-4 md:px-8 flex items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 shrink-0 md:w-0 md:overflow-hidden">
         <Button
           variant="ghost"
           size="icon"
@@ -65,28 +49,30 @@ export function AdminHeader({ onMenuClick }) {
         </Button>
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
-        <button
-          type="button"
-          className="relative p-2 rounded-xl text-[#667085] hover:bg-slate-50 hover:text-[#101828] transition-all"
+      <div className="flex items-center gap-3 shrink-0 ">
+        <Button
+          size="icon"
+          variant="ghost"
+          className="relative cursor-pointer"
           aria-label="Notifications"
         >
           <Bell className="w-5 h-5" />
           <span className="absolute top-2 right-2 w-2 h-2 bg-primary border-2 border-white rounded-full" />
-        </button>
+        </Button>
+        
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full h-10 w-10 shrink-0 border-2 border-slate-50 shadow-sm overflow-hidden"
+              className="rounded-full h-10 w-10 shrink-0 border shadow-sm overflow-hidden cursor-pointer"
             >
               <Avatar className="h-full w-full rounded-full">
-                {session?.user?.image ? (
-                  <AvatarImage src={session.user.image} alt="" className="object-cover" />
+                {user?.image ? (
+                  <AvatarImage src={user.image} alt="" className="object-cover" />
                 ) : null}
-                <AvatarFallback className="text-xs font-bold bg-primary/60 text-white">
+                <AvatarFallback className="text-xs font-bold bg-primary text-white">
                   {initials}
                 </AvatarFallback>
               </Avatar>
@@ -97,10 +83,10 @@ export function AdminHeader({ onMenuClick }) {
               <DropdownMenuLabel className="font-normal p-3">
                 <div className="flex flex-col gap-0.5">
                   <p className="text-sm font-bold text-[#101828] truncate">
-                    {session?.user?.name || "Admin"}
+                    {user?.name || "Admin"}
                   </p>
                   <p className="text-xs text-[#667085] truncate">
-                    {session?.user?.email}
+                    {user?.email}
                   </p>
                 </div>
               </DropdownMenuLabel>

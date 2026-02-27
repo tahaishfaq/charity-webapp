@@ -3,8 +3,17 @@
 import { getServerSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
+import { sendVerificationOtpEmail } from "@/lib/email/otpEmail";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(email) {
+  if (!email || typeof email !== "string") return false;
+  const trimmed = email.trim().toLowerCase();
+  return EMAIL_REGEX.test(trimmed);
+}
 
 export async function updateProfile(formData) {
   const session = await getServerSession();
@@ -33,7 +42,16 @@ export async function updateProfile(formData) {
     await existing.save();
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/settings");
-    return { success: true };
+    return {
+      success: true,
+      user: {
+        id: String(existing._id),
+        name: existing.name,
+        email: existing.email,
+        image: existing.image,
+        role: existing.role,
+      },
+    };
   } catch (e) {
     console.error(e);
     return { error: "Failed to update profile." };
@@ -68,5 +86,68 @@ export async function updatePassword(formData) {
   } catch (e) {
     console.error(e);
     return { error: "Failed to update password." };
+  }
+}
+
+const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
+
+function generateOtp() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+export async function sendEmailVerificationOtp() {
+  const session = await getServerSession();
+  if (!session?.user?.id) return { error: "Unauthorized" };
+
+  const email = session.user.email;
+  if (!isValidEmail(email)) return { error: "Please use a valid email address." };
+
+  try {
+    await connectDB();
+    const user = await User.findById(session.user.id);
+    if (!user) return { error: "User not found." };
+    if (user.email.toLowerCase() !== email.toLowerCase()) return { error: "Email does not match your account." };
+
+    const otp = generateOtp();
+    user.emailVerificationOtp = otp;
+    user.emailVerificationOtpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
+    await user.save();
+
+    const sendResult = await sendVerificationOtpEmail(email, otp);
+    if (sendResult.error) return { error: sendResult.error };
+
+    revalidatePath("/dashboard/settings");
+    return { success: true };
+  } catch (e) {
+    console.error(e);
+    return { error: "Failed to send verification code. Please try again." };
+  }
+}
+
+export async function verifyEmailOtp(formData) {
+  const session = await getServerSession();
+  if (!session?.user?.id) return { error: "Unauthorized" };
+
+  const otp = formData.get("otp")?.toString()?.trim() ?? "";
+  if (!/^\d{6}$/.test(otp)) return { error: "Please enter the 6-digit code." };
+
+  try {
+    await connectDB();
+    const user = await User.findById(session.user.id);
+    if (!user) return { error: "User not found." };
+    if (!user.emailVerificationOtp || !user.emailVerificationOtpExpiresAt) return { error: "No verification code was sent or it has expired. Please request a new code." };
+    if (new Date() > user.emailVerificationOtpExpiresAt) return { error: "Verification code has expired. Please request a new code." };
+    if (user.emailVerificationOtp !== otp) return { error: "Invalid code. Please try again." };
+
+    user.emailVerified = new Date();
+    user.emailVerificationOtp = null;
+    user.emailVerificationOtpExpiresAt = null;
+    await user.save();
+
+    revalidatePath("/dashboard/settings");
+    return { success: true };
+  } catch (e) {
+    console.error(e);
+    return { error: "Verification failed. Please try again." };
   }
 }

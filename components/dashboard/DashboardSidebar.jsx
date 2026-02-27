@@ -3,12 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { LayoutDashboard, Heart, User, LogOut } from "lucide-react";
 import { handleSignOut } from "@/components/auth/SignOutButton";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useUserStore } from "@/store/userStore";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -16,9 +17,19 @@ const links = [
   { href: "/dashboard/settings", label: "Settings", icon: User },
 ];
 
+function getInitials(name, email) {
+  if (name && typeof name === "string") {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    if (parts[0].length) return parts[0].slice(0, 2).toUpperCase();
+  }
+  if (email && typeof email === "string") return email.slice(0, 2).toUpperCase();
+  return "?";
+}
+
 function NavLinks({ pathname, onLinkClick }) {
   return (
-    <div className="flex flex-col flex-1 space-y-2.5 min-h-0">
+    <div className="flex flex-col flex-1 space-y-2 min-h-0">
       {links.map(({ href, label, icon: Icon }) => {
         const isActive = pathname === href;
         return (
@@ -27,95 +38,72 @@ function NavLinks({ pathname, onLinkClick }) {
             href={href}
             onClick={onLinkClick}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              isActive
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:bg-muted/50 hover:text-secondary",
+              "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200",
+              isActive ? "bg-[#FFF1F1] text-primary" : "text-[#475467] hover:bg-slate-50 hover:text-secondary",
             )}
           >
-            <Icon className="w-5 h-5 shrink-0" />
+            <Icon className={cn("w-5 h-5 shrink-0", isActive ? "text-primary" : "text-[#475467]")} />
             {label}
           </Link>
         );
       })}
-      <div className="mt-auto pt-4">
-        <Separator className="mb-4" />
-        <button
-          type="button"
-          onClick={() => { onLinkClick?.(); handleSignOut(); }}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/50 hover:text-secondary"
-        >
-          <LogOut className="w-5 h-5 shrink-0" />
-          Sign out
-        </button>
-      </div>
     </div>
   );
 }
 
-export function DashboardSidebar({
-  sheetOpen,
-  onSheetOpenChange,
-  onLinkClick,
-}) {
+export function DashboardSidebar({ sheetOpen, onSheetOpenChange, onLinkClick }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const { user: storedUser } = useUserStore();
+  const user = storedUser || session?.user;
+  const initials = getInitials(user?.name, user?.email);
+
+  const sidebarContent = (
+    <div className="flex flex-col h-full">
+      <div className="shrink-0 px-6 py-4 border-b border-slate-100">
+        <Link href="/dashboard" onClick={onLinkClick} className="flex items-center gap-2">
+          <Image src="/images/logo.png" alt="" width={40} height={40} className="size-10 object-contain shrink-0" />
+          <span className="text-lg font-bold tracking-tight [font-family:var(--font-logo)]">
+            <span className="text-muted-foreground/80">Khidmat</span>
+            <span className="text-primary">einsaniyat</span>
+          </span>
+        </Link>
+      </div>
+      <nav className="flex flex-col flex-1 px-4 py-4 min-h-0" aria-label="Dashboard">
+        <NavLinks pathname={pathname} onLinkClick={onLinkClick} />
+      </nav>
+      <div className="shrink-0 p-4 border-t border-slate-100">
+        <div className="flex items-center gap-3 px-2 py-1 mb-3">
+          <Avatar className="h-10 w-10 shrink-0 rounded-full border-2 border-slate-50 shadow-sm">
+            {user?.image ? <AvatarImage src={user.image} alt="" className="object-cover" /> : null}
+            <AvatarFallback className="bg-[#FEF3C7] text-[#92400E] text-xs font-bold">{initials}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-[#101828] truncate">{user?.name || "Donor"}</p>
+            <p className="text-[11px] font-medium text-[#667085]">My account</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => { onLinkClick?.(); handleSignOut(); }}
+          className="mt-1 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-white text-sm font-semibold py-2.5 shadow-sm hover:bg-primary/90 transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <>
       <Sheet open={sheetOpen} onOpenChange={onSheetOpenChange}>
-        <SheetContent side="left" className="w-68 p-0">
-          <div className="flex flex-col h-full">
-            <div className="p-4 border-b border-border shrink-0">
-              <Link
-                href="/dashboard"
-                onClick={onLinkClick}
-                className="flex items-center gap-1"
-              >
-                <Image
-                  src="/images/logo.png"
-                  alt=""
-                  width={32}
-                  height={32}
-                  className="object-contain"
-                />
-                <span className="text-base font-bold leading-tight [font-family:var(--font-logo)]">
-                  <span className="text-muted-foreground/90">Khidmat</span>
-                  <span className="text-primary">einsaniyat</span>
-                </span>
-              </Link>
-            </div>
-            <nav
-              className="flex flex-col flex-1 p-4 min-h-0"
-              aria-label="Dashboard"
-            >
-              <NavLinks pathname={pathname} onLinkClick={onLinkClick} />
-            </nav>
-          </div>
+        <SheetContent side="left" className="w-72 p-0 bg-white border-r">
+          <div className="flex flex-col h-full">{sidebarContent}</div>
         </SheetContent>
       </Sheet>
-
-      <aside className="hidden md:flex md:flex-col md:w-68 md:shrink-0 md:h-screen md:border-r md:border-border md:bg-white md:overflow-hidden">
-        <div className="h-16 border-b border-border shrink-0 flex items-center justify-center">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <Image
-              src="/images/logo.png"
-              alt="Khidmateinsaniyat"
-              width={36}
-              height={36}
-              className="object-contain shrink-0"
-            />
-            <span className="text-lg font-bold leading-tight [font-family:var(--font-logo)]">
-              <span className="text-muted-foreground/90">Khidmat</span>
-              <span className="text-primary">einsaniyat</span>
-            </span>
-          </Link>
-        </div>
-        <nav
-          className="flex flex-col flex-1 p-4 min-h-0"
-          aria-label="Dashboard"
-        >
-          <NavLinks pathname={pathname} />
-        </nav>
+      <aside className="hidden md:flex md:flex-col md:w-68 md:shrink-0 md:h-screen md:bg-white md:border-r md:border-slate-100 md:overflow-hidden">
+        <div className="flex flex-col h-full">{sidebarContent}</div>
       </aside>
     </>
   );

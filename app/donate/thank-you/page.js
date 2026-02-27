@@ -20,7 +20,7 @@ export default async function ThankYouPage({ searchParams }) {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       <Header />
-      <main className="flex-1 py-16 md:py-24 bg-white" id="main">
+      <main className="flex-1 pt-20 md:pt-24 py-16 md:py-24 bg-white" id="main">
         <div className="container px-4 md:px-6 mx-auto max-w-xl text-center">
           <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-6" aria-hidden />
           <h1 className="text-3xl md:text-4xl font-heading font-bold text-secondary mb-4">

@@ -29,7 +29,7 @@ export default async function DonationsListingPage() {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       <Header />
-      <main className="flex-1 py-16 md:py-24 bg-white" id="main">
+      <main className="flex-1 pt-20 md:pt-24 py-16 md:py-24 bg-white" id="main">
         <div className="container px-4 md:px-6 mx-auto">
           <div className="mb-12">
             <h1 className="text-3xl md:text-4xl font-heading font-bold text-secondary mb-2">

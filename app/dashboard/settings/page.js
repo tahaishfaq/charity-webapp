@@ -8,10 +8,25 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { updateProfile, updatePassword } from "./actions";
+import { updateProfile, updatePassword, sendEmailVerificationOtp, verifyEmailOtp } from "./actions";
 import { cn } from "@/lib/utils";
-import { User, Lock, Loader2, Upload } from "lucide-react";
+import { User, Lock, Loader2, Upload, Mail, ShieldCheck } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { useUserStore } from "@/store/userStore";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function isValidEmail(email) {
+  if (!email || typeof email !== "string") return false;
+  return EMAIL_REGEX.test(email.trim().toLowerCase());
+}
 
 function getInitials(name, email) {
   if (name && typeof name === "string") {
@@ -25,6 +40,7 @@ function getInitials(name, email) {
 
 export default function SettingsPage() {
   const { data: session, update: updateSession } = useSession();
+  const { mergeUser } = useUserStore();
   const [profileStatus, setProfileStatus] = useState({ type: null, message: null });
   const [passwordStatus, setPasswordStatus] = useState({ type: null, message: null });
   const [profilePending, setProfilePending] = useState(false);
@@ -33,6 +49,11 @@ export default function SettingsPage() {
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpValue, setOtpValue] = useState("");
+  const [verifyPending, setVerifyPending] = useState(false);
 
   useEffect(() => {
     if (session?.user?.image) setProfileImageUrl(session.user.image);
@@ -95,6 +116,9 @@ export default function SettingsPage() {
     }
     setProfileStatus({ type: "success", message: "Profile updated." });
     toast.success("Profile updated successfully.");
+    if (result?.user) {
+      mergeUser(result.user);
+    }
     await updateSession();
   }
 
@@ -115,35 +139,86 @@ export default function SettingsPage() {
     e.target.reset();
   }
 
+  async function handleSendOtp() {
+    const email = session?.user?.email ?? "";
+    if (!isValidEmail(email)) {
+      toast.error("Please use a valid email address.");
+      return;
+    }
+    setOtpSending(true);
+    const result = await sendEmailVerificationOtp();
+    setOtpSending(false);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success("Verification code sent to your email.");
+    setOtpSent(true);
+    setOtpValue("");
+    setVerifyOpen(true);
+  }
+
+  async function handleVerifyOtp(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    setVerifyPending(true);
+    const result = await verifyEmailOtp(formData);
+    setVerifyPending(false);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success("Email verified successfully.");
+    setVerifyOpen(false);
+    setOtpSent(false);
+    setOtpValue("");
+    await updateSession();
+  }
+
+  const emailVerified = !!session?.user?.emailVerified;
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-10">
       <div>
-        <h1 className="text-3xl md:text-4xl font-heading font-bold text-secondary leading-tight mb-2">
-          Settings
-        </h1>
-        <p className="text-muted-foreground text-lg">
-          Update your profile and password.
+        <h1 className="text-2xl font-bold text-[#101828]">Settings</h1>
+        <p className="text-sm text-[#667085] mt-1">
+          Update your profile details and security preferences.
         </p>
       </div>
 
-      <div className="max-w-xl mx-auto">
+      <div className="max-w-4xl">
         <Tabs defaultValue="profile" className="w-full">
-          <TabsList className="w-full grid grid-cols-2 border-b border-border rounded-none bg-transparent p-0 h-auto">
-            <TabsTrigger value="profile" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none gap-2">
+          <TabsList className="bg-transparent border-b border-slate-100 rounded-none w-full justify-start h-auto p-0 gap-8 mb-8">
+            <TabsTrigger
+              value="profile"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary pb-4 px-0 text-sm font-bold text-[#667085] transition-all flex items-center gap-2"
+            >
               <User className="w-4 h-4" />
-              Profile
+              Profile Settings
             </TabsTrigger>
-            <TabsTrigger value="password" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none gap-2">
+            <TabsTrigger
+              value="password"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary pb-4 px-0 text-sm font-bold text-[#667085] transition-all flex items-center gap-2"
+            >
               <Lock className="w-4 h-4" />
-              Password
+              Password & Security
+            </TabsTrigger>
+            <TabsTrigger
+              value="email-verify"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary pb-4 px-0 text-sm font-bold text-[#667085] transition-all flex items-center gap-2"
+            >
+              <Mail className="w-4 h-4" />
+              Email verification
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="profile">
-            <Card className="border-border bg-white overflow-hidden">
-              <CardContent className="p-6 md:p-8">
-                <form onSubmit={handleProfileSubmit} className="space-y-5">
+          <TabsContent value="profile" className="focus-visible:outline-none">
+            <Card className="border-slate-100 bg-white shadow-sm rounded-3xl overflow-hidden max-w-2xl">
+              <CardContent className="p-8">
+                <form onSubmit={handleProfileSubmit} className="space-y-6">
                   <div className="space-y-2">
-                    <Label>Profile image</Label>
+                    <Label className="text-xs font-bold text-[#344054] uppercase tracking-wider">
+                      Profile image
+                    </Label>
                     <div className="flex items-center gap-4">
                       <Avatar className="h-20 w-20 rounded-full border-2 border-border">
                         {profileImageUrl ? (
@@ -173,7 +248,12 @@ export default function SettingsPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
+                    <Label
+                      htmlFor="name"
+                      className="text-xs font-bold text-[#344054] uppercase tracking-wider"
+                    >
+                      Full Name
+                    </Label>
                     <Input
                       id="name"
                       name="name"
@@ -183,7 +263,12 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label
+                      htmlFor="email"
+                      className="text-xs font-bold text-[#344054] uppercase tracking-wider"
+                    >
+                      Email Address
+                    </Label>
                     <Input
                       id="email"
                       name="email"
@@ -194,7 +279,12 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Phone</Label>
+                    <Label
+                      htmlFor="phone"
+                      className="text-xs font-bold text-[#344054] uppercase tracking-wider"
+                    >
+                      Phone
+                    </Label>
                     <Input
                       id="phone"
                       name="phone"
@@ -205,7 +295,12 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="address">Address</Label>
+                    <Label
+                      htmlFor="address"
+                      className="text-xs font-bold text-[#344054] uppercase tracking-wider"
+                    >
+                      Address
+                    </Label>
                     <Input
                       id="address"
                       name="address"
@@ -216,23 +311,46 @@ export default function SettingsPage() {
                     />
                   </div>
                   {profileStatus.message && (
-                    <p className={cn("text-sm", profileStatus.type === "error" ? "text-destructive" : "text-green-600")}>
+                    <p
+                      className={cn(
+                        "text-sm",
+                        profileStatus.type === "error"
+                          ? "text-destructive"
+                          : "text-green-600",
+                      )}
+                    >
                       {profileStatus.message}
                     </p>
                   )}
-                  <Button type="submit" disabled={profilePending} className="bg-primary hover:bg-primary/90">
-                    {profilePending ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : "Save profile"}
+                  <Button
+                    type="submit"
+                    disabled={profilePending}
+                    className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 rounded-xl shadow-sm shadow-primary/20 transition-all"
+                  >
+                    {profilePending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        Saving…
+                      </>
+                    ) : (
+                      "Save profile"
+                    )}
                   </Button>
                 </form>
               </CardContent>
             </Card>
           </TabsContent>
-          <TabsContent value="password">
-            <Card className="border-border bg-white overflow-hidden">
-              <CardContent className="p-6 md:p-8">
-                <form onSubmit={handlePasswordSubmit} className="space-y-5">
+          <TabsContent value="password" className="focus-visible:outline-none">
+            <Card className="border-slate-100 bg-white shadow-sm rounded-3xl overflow-hidden max-w-2xl">
+              <CardContent className="p-8">
+                <form onSubmit={handlePasswordSubmit} className="space-y-6">
                   <div className="space-y-2">
-                    <Label htmlFor="currentPassword">Current password</Label>
+                    <Label
+                      htmlFor="currentPassword"
+                      className="text-xs font-bold text-[#344054] uppercase tracking-wider"
+                    >
+                      Current Password
+                    </Label>
                     <Input
                       id="currentPassword"
                       name="currentPassword"
@@ -243,7 +361,12 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="newPassword">New password</Label>
+                    <Label
+                      htmlFor="newPassword"
+                      className="text-xs font-bold text-[#344054] uppercase tracking-wider"
+                    >
+                      New Password
+                    </Label>
                     <Input
                       id="newPassword"
                       name="newPassword"
@@ -255,7 +378,12 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm new password</Label>
+                    <Label
+                      htmlFor="confirmPassword"
+                      className="text-xs font-bold text-[#344054] uppercase tracking-wider"
+                    >
+                      Confirm New Password
+                    </Label>
                     <Input
                       id="confirmPassword"
                       name="confirmPassword"
@@ -267,19 +395,129 @@ export default function SettingsPage() {
                     />
                   </div>
                   {passwordStatus.message && (
-                    <p className={cn("text-sm", passwordStatus.type === "error" ? "text-destructive" : "text-green-600")}>
+                    <p
+                      className={cn(
+                        "text-sm",
+                        passwordStatus.type === "error"
+                          ? "text-destructive"
+                          : "text-green-600",
+                      )}
+                    >
                       {passwordStatus.message}
                     </p>
                   )}
-                  <Button type="submit" disabled={passwordPending} className="bg-primary hover:bg-primary/90">
-                    {passwordPending ? <><Loader2 className="w-4 h-4 animate-spin" /> Updating…</> : "Update password"}
+                  <Button
+                    type="submit"
+                    disabled={passwordPending}
+                    className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 rounded-xl shadow-sm shadow-primary/20 transition-all"
+                  >
+                    {passwordPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        Updating…
+                      </>
+                    ) : (
+                      "Update Password"
+                    )}
                   </Button>
                 </form>
               </CardContent>
             </Card>
           </TabsContent>
+          <TabsContent value="email-verify" className="focus-visible:outline-none">
+            <Card className="border-slate-100 bg-white shadow-sm rounded-3xl overflow-hidden max-w-2xl">
+              <CardContent className="p-8">
+                <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-6">
+                  Please use your own email address to receive the verification code.
+                </p>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold text-[#344054] uppercase tracking-wider">
+                      Email address
+                    </Label>
+                    <p className="text-sm text-[#667085]">{session?.user?.email ?? "—"}</p>
+                  </div>
+                  {emailVerified ? (
+                    <div className="flex items-center gap-2 text-green-700">
+                      <ShieldCheck className="w-5 h-5 shrink-0" />
+                      <span className="text-sm font-medium">Your email is verified.</span>
+                    </div>
+                  ) : (
+                    <Button
+                      type="button"
+                      onClick={handleSendOtp}
+                      disabled={otpSending || !session?.user?.email}
+                      className="bg-primary hover:bg-primary/90 text-white font-bold h-11 px-6 rounded-xl shadow-sm"
+                    >
+                      {otpSending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                          Sending…
+                        </>
+                      ) : (
+                        "Send verification code"
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
+
+      <Dialog open={verifyOpen} onOpenChange={setVerifyOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Verify your email</DialogTitle>
+            <DialogDescription>
+              Enter the 6-digit code we sent to {session?.user?.email ?? "your email"}.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="otp" className="text-xs font-bold text-[#344054] uppercase tracking-wider">
+                Verification code
+              </Label>
+              <Input
+                id="otp"
+                name="otp"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="000000"
+                value={otpValue}
+                onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                className="text-center text-lg tracking-[0.3em] font-mono"
+              />
+            </div>
+            <DialogFooter className="gap-2 sm:gap-0">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => { setVerifyOpen(false); setOtpValue(""); }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={verifyPending || otpValue.length !== 6}
+                className="bg-primary hover:bg-primary/90 text-white"
+              >
+                {verifyPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    Verifying…
+                  </>
+                ) : (
+                  "Verify"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -11,9 +11,11 @@ import { updateProfile, updatePassword } from "@/app/dashboard/settings/actions"
 import { cn } from "@/lib/utils";
 import { User, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useUserStore } from "@/store/userStore";
 
 export default function AdminSettingsPage() {
   const { data: session, update: updateSession } = useSession();
+  const { mergeUser } = useUserStore();
   const [profileStatus, setProfileStatus] = useState({ type: null, message: null });
   const [passwordStatus, setPasswordStatus] = useState({ type: null, message: null });
   const [profilePending, setProfilePending] = useState(false);
@@ -33,6 +35,9 @@ export default function AdminSettingsPage() {
     }
     setProfileStatus({ type: "success", message: "Profile updated." });
     toast.success("Profile updated successfully.");
+    if (result?.user) {
+      mergeUser(result.user);
+    }
     await updateSession();
   }
 

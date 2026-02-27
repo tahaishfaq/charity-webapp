@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       <Header />
-      <main className="flex-1" id="main">
+      <main className="flex-1 pt-20 md:pt-24" id="main">
         <Hero />
         <ScrollReveal>
           <ServicesStrip />

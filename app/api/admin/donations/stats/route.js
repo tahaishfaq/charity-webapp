@@ -96,6 +96,26 @@ export async function GET(request) {
             };
         }));
 
+        // Last 12 months donation totals for dashboard chart
+        const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+        const monthlyDonations = await Donation.aggregate([
+            { $match: { status: "completed", createdAt: { $gte: twelveMonthsAgo } } },
+            { $group: { _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } }, total: { $sum: "$amount" } } },
+            { $sort: { _id: 1 } }
+        ]);
+        const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const monthlyVolume = [];
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+            const found = monthlyDonations.find((m) => m._id === key);
+            monthlyVolume.push({
+                month: monthLabels[d.getMonth()],
+                total: found ? found.total : 0,
+                year: d.getFullYear()
+            });
+        }
+
         return NextResponse.json({
             totalRaised: thisMonthTotal,
             percentChangeFromLastMonth: Math.round(percentChange * 10) / 10,
@@ -104,6 +124,7 @@ export async function GET(request) {
             topDonor,
             successRate: successRateRes[0] ? Math.round((successRateRes[0].completed / successRateRes[0].total) * 100 * 10) / 10 : 100,
             weeklyVolume,
+            monthlyVolume,
             popularCampaigns
         });
     } catch (e) {

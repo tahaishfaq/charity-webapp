@@ -1,9 +1,14 @@
-import { Bricolage_Grotesque, Onest, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  Onest,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 import { TopBar } from "@/components/layout/TopBar";
 import { Preloader } from "@/components/layout/Preloader";
 import { LocomotiveScroll } from "@/components/layout/LocomotiveScroll";
 import { SessionProvider } from "@/components/providers/SessionProvider";
+import { UserStoreHydrator } from "@/components/providers/UserStoreHydrator";
 import { Toaster } from "@/components/ui/sonner";
 
 const bricolage = Bricolage_Grotesque({
@@ -27,8 +32,17 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export const metadata = {
   title: "Khidmateinsaniyat - Children Charity | Empowering Lives",
-  description: "Khidmateinsaniyat is a non-profit organization dedicated to providing essential care, education, and support to children in need across 85+ countries.",
-  keywords: ["charity", "children", "donation", "non-profit", "education", "medical care", "volunteer"],
+  description:
+    "Khidmateinsaniyat is a non-profit organization dedicated to providing essential care, education, and support to children in need across 85+ countries.",
+  keywords: [
+    "charity",
+    "children",
+    "donation",
+    "non-profit",
+    "education",
+    "medical care",
+    "volunteer",
+  ],
   openGraph: {
     title: "Khidmateinsaniyat - Children Charity",
     description: "Help us make the world a better place for children.",
@@ -42,8 +56,9 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
+        suppressHydrationWarning
         className={`${bricolage.variable} ${onest.variable} ${plusJakartaSans.variable} antialiased font-sans`}
       >
         <a
@@ -55,8 +70,10 @@ export default function RootLayout({ children }) {
         <Preloader />
         <TopBar />
         <SessionProvider>
-          <LocomotiveScroll>{children}</LocomotiveScroll>
-          <Toaster />
+          <UserStoreHydrator>
+            <LocomotiveScroll>{children}</LocomotiveScroll>
+            <Toaster />
+          </UserStoreHydrator>
         </SessionProvider>
       </body>
     </html>

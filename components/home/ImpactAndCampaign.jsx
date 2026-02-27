@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { ArrowRight, Check } from "lucide-react";
 
 export function ImpactAndCampaign() {
@@ -63,54 +62,6 @@ export function ImpactAndCampaign() {
                                     Through food, shelter, and education, we help children live safer lives filled with hope and care.
                                 </p>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Lower Section: Campaign card on full-bleed image */}
-            <section className="relative min-h-[480px] md:min-h-[520px] flex items-center">
-                <div className="absolute inset-0">
-                    <Image
-                        src="https://images.unsplash.com/photo-1555252333-9f8e92e65df9?q=80&w=2070&auto=format&fit=crop"
-                        alt="Child"
-                        fill
-                        className="object-cover"
-                        sizes="100vw"
-                        loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-black/40" aria-hidden />
-                </div>
-                <div className="container relative px-4 md:px-6 mx-auto py-16">
-                    <div className="max-w-md">
-                        <div className="bg-white rounded-xl shadow-sm p-8 space-y-6">
-                            <h3 className="text-xl font-heading font-bold text-secondary">
-                                Village sanitation
-                            </h3>
-                            <p className="text-muted-foreground text-sm leading-relaxed">
-                                Build clean toilets in villages. Every contribution makes a big difference.
-                            </p>
-                            <div className="space-y-2">
-                                <Progress value={0} className="h-2" />
-                                <p className="text-right text-xs text-muted-foreground font-medium">0%</p>
-                            </div>
-                            <div className="flex justify-between gap-4 text-sm">
-                                <div>
-                                    <p className="text-muted-foreground text-xs">Goal</p>
-                                    <p className="font-bold text-secondary">$150,000.00</p>
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-muted-foreground text-xs">Raised</p>
-                                    <p className="font-bold text-secondary">$500.00</p>
-                                </div>
-                            </div>
-                            <Button
-                                variant="outline"
-                                className="w-full rounded-lg font-bold border-2 border-secondary text-secondary hover:bg-secondary hover:text-white h-12"
-                                asChild
-                            >
-                                <Link href="/donations">DONATE NOW</Link>
-                            </Button>
                         </div>
                     </div>
                 </div>

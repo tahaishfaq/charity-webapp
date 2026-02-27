@@ -10,7 +10,7 @@ export default function CookiesPage() {
     return (
         <div className="min-h-screen flex flex-col font-sans">
             <Header />
-            <main className="flex-1 py-16 md:py-24 bg-white" id="main">
+            <main className="flex-1 pt-20 md:pt-24 py-16 md:py-24 bg-white" id="main">
                 <div className="container px-4 md:px-6 mx-auto max-w-3xl">
                     <h1 className="text-4xl font-heading font-bold text-secondary mb-8">Cookie Policy</h1>
                     <p className="text-muted-foreground mb-8">Last updated: February 2025.</p>
